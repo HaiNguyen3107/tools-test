@@ -1,0 +1,1726 @@
+{
+    "info": {
+        "name": "Hotels Module Tests",
+        "description": "Auto-generated Postman Collection matching the 39 test cases in tool_tests_hotels2.md",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "TC_HT_LOGIN",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/accounts/login/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "accounts",
+                        "login",
+                        ""
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"username\": \"{{test_username}}\",\n    \"password\": \"{{test_password}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});",
+                            "var jsonData = {};",
+                            "try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+                            "if(jsonData && jsonData.data && jsonData.data.access) {",
+                            "    pm.environment.set('access_token', jsonData.data.access);",
+                            "    console.log('Token acquired: ' + jsonData.data.access.substring(0, 20) + '...');",
+                            "} else {",
+                            "    console.log('Login response:', JSON.stringify(jsonData));",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_001 Get hotel list default",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_002 Get hotel list current=1 pageSize=5",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?current=1&pageSize=5",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "current",
+                            "value": "1"
+                        },
+                        {
+                            "key": "pageSize",
+                            "value": "5"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_003 Handle invalid pageSize",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?pageSize=abc",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "pageSize",
+                            "value": "abc"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_004 Filter valid city ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?cityId=1",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "cityId",
+                            "value": "1"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_005 Filter non-existing city ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?cityId=999999",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "cityId",
+                            "value": "999999"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_006 Filter owner ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?ownerId=1",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "ownerId",
+                            "value": "1"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_007 Filter star range",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?min_avg_star=3&max_avg_star=5",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "min_avg_star",
+                            "value": "3"
+                        },
+                        {
+                            "key": "max_avg_star",
+                            "value": "5"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_008 Filter price range",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?min_avg_price=100&max_avg_price=500",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "min_avg_price",
+                            "value": "100"
+                        },
+                        {
+                            "key": "max_avg_price",
+                            "value": "500"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_009 Sort avg_star desc",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?sort=avg_star-desc",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "sort",
+                            "value": "avg_star-desc"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_010 Filter stay_type",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?stay_type=hotel",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "stay_type",
+                            "value": "hotel"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_011 Filter guest capacity",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?adult=2&child=1&room=1",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "adult",
+                            "value": "2"
+                        },
+                        {
+                            "key": "child",
+                            "value": "1"
+                        },
+                        {
+                            "key": "room",
+                            "value": "1"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_012 Filter date range",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?startDate=2026-05-01&endDate=2026-05-03",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "startDate",
+                            "value": "2026-05-01"
+                        },
+                        {
+                            "key": "endDate",
+                            "value": "2026-05-03"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_013 Get hotel detail valid ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/{{hotel_id}}/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "{{hotel_id}}"
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});",
+                            "var jsonData = {};",
+                            "try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+                            "var data = (jsonData && jsonData.data) ? jsonData.data : {};",
+                            "if(data.images && data.images.length > 0 && data.images[0] && data.images[0].id) {",
+                            "    pm.environment.set('image_id', data.images[0].id);",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_014 Get hotel detail invalid ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/999999/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "999999"
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([404]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_015 Create hotel valid payload",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "create",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"city\": 1,\n    \"name\": \"TC_HT_015 Hotel\",\n    \"lat\": 10.77,\n    \"lng\": 106.7,\n    \"location\": \"Test Address\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});",
+                            "var jsonData = {};",
+                            "try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+                            "var data = (jsonData && jsonData.data) ? jsonData.data : {};",
+                            "if(data && data.id) {",
+                            "    pm.environment.set('created_hotel_id', data.id);",
+                            "} else if (pm.response.code === 200) {",
+                            "    var createdName = 'TC_HT_015 Hotel';",
+                            "    pm.sendRequest({",
+                            "        url: pm.environment.get('base_url') + '/api/hotels/hotels/?name=' + encodeURIComponent(createdName),",
+                            "        method: 'GET'",
+                            "    }, function (err, res) {",
+                            "        if (err || !res) return;",
+                            "        var lookup = {};",
+                            "        try { lookup = res.json(); } catch (e) { lookup = {}; }",
+                            "        var arr = (lookup && lookup.data && Array.isArray(lookup.data)) ? lookup.data : [];",
+                            "        if (arr.length > 0 && arr[0].id) pm.environment.set('created_hotel_id', arr[0].id);",
+                            "    });",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_016 Create hotel no token",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "create",
+                        ""
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"city\": 1,\n    \"name\": \"TC_HT_015 Hotel\",\n    \"lat\": 10.77,\n    \"lng\": 106.7,\n    \"location\": \"Test Address\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_017 Create hotel missing field",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "create",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"city\": 1\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [400]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([400]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_018 Create hotel with image array",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "create",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"city\": 1,\n    \"name\": \"TC_HT_018 Hotel\",\n    \"lat\": 10.77,\n    \"lng\": 106.7,\n    \"location\": \"Test Address\",\n    \"images\": [\n        \"https://example.com/a.jpg\"\n    ]\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});",
+                            "var jsonData = {};",
+                            "try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+                            "var data = (jsonData && jsonData.data) ? jsonData.data : {};",
+                            "if(data && data.id) {",
+                            "    pm.environment.set('created_hotel_id_2', data.id);",
+                            "} else if (pm.response.code === 200) {",
+                            "    var createdName = 'TC_HT_018 Hotel';",
+                            "    pm.sendRequest({",
+                            "        url: pm.environment.get('base_url') + '/api/hotels/hotels/?name=' + encodeURIComponent(createdName),",
+                            "        method: 'GET'",
+                            "    }, function (err, res) {",
+                            "        if (err || !res) return;",
+                            "        var lookup = {};",
+                            "        try { lookup = res.json(); } catch (e) { lookup = {}; }",
+                            "        var arr = (lookup && lookup.data && Array.isArray(lookup.data)) ? lookup.data : [];",
+                            "        if (arr.length > 0 && arr[0].id) pm.environment.set('created_hotel_id_2', arr[0].id);",
+                            "    });",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_019 Update hotel images",
+            "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/{{created_hotel_id_2}}/update/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "{{created_hotel_id_2}}",
+                        "update"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"TC_HT_019 Updated\",\n    \"images\": [\n        \"https://example.com/b.jpg\"\n    ]\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});",
+                            "var jsonData = {};",
+                            "try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+                            "var data = (jsonData && jsonData.data) ? jsonData.data : {};",
+                            "if (data.images && data.images.length > 0 && data.images[0] && data.images[0].id) {",
+                            "    pm.environment.set('image_id', data.images[0].id);",
+                            "}"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_020 Update hotel no token",
+            "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/{{hotel_id}}/update/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "{{hotel_id}}",
+                        "update"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"x\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_021 Update hotel fields not image",
+            "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/{{hotel_id}}/update/not-image/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "{{hotel_id}}",
+                        "update",
+                        "not-image"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"TC_HT_021 Updated\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_022 Delete hotel by valid ID",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/{{created_hotel_id}}/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "{{created_hotel_id}}",
+                        "delete"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200, 204]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_023 Delete hotel no token",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/{{hotel_id}}/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "{{hotel_id}}",
+                        "delete"
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_024 Delete hotel invalid ID",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/999999/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "999999",
+                        "delete"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([404]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_025 Delete hotel image by valid ID",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotel-images/{{image_id}}/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotel-images",
+                        "{{image_id}}",
+                        "delete"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200, 204]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_026 Delete hotel image no token",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotel-images/{{image_id}}/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotel-images",
+                        "{{image_id}}",
+                        "delete"
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_027 Delete hotel image invalid ID",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotel-images/999999/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotel-images",
+                        "999999",
+                        "delete"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([404]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_028 Get hotels by city",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/by-city/1/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "by-city",
+                        "1"
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_029 Get hotels by non-existing city",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/by-city/999999/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "by-city",
+                        "999999"
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_030 Search hotels by keyword",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/search/?hotel_name=grand",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "search"
+                    ],
+                    "query": [
+                        {
+                            "key": "hotel_name",
+                            "value": "grand"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_031 Search hotels no keyword",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/search/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "search"
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_032 Search hotels limit 3",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/search/?hotel_name=grand&limit=3",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "search"
+                    ],
+                    "query": [
+                        {
+                            "key": "hotel_name",
+                            "value": "grand"
+                        },
+                        {
+                            "key": "limit",
+                            "value": "3"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_033 Update invalid hotel ID",
+            "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/999999/update/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "999999",
+                        "update"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"ghost\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([404]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_034 Update not-image no token",
+            "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/{{hotel_id}}/update/not-image/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "{{hotel_id}}",
+                        "update",
+                        "not-image"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"no auth edit\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_035 Create hotel non-existing city ID",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "create",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"city\": 999999,\n    \"name\": \"Invalid City\",\n    \"lat\": 10.77,\n    \"lng\": 106.7,\n    \"location\": \"x\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [400]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([400]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_036 Filter hotels exact star bucket",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?avg_star=4",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "avg_star",
+                            "value": "4"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_037 Filter hotels by name",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?name=grand",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "name",
+                            "value": "grand"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_038 Search hotels no matching keyword",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/search/?hotel_name=zzznomatch123",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "search"
+                    ],
+                    "query": [
+                        {
+                            "key": "hotel_name",
+                            "value": "zzznomatch123"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_HT_039 Handle invalid cityId type",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/?cityId=abc",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels"
+                    ],
+                    "query": [
+                        {
+                            "key": "cityId",
+                            "value": "abc"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_CLEANUP Rollback remaining hotels",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/hotels/hotels/{{created_hotel_id_2}}/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "hotels",
+                        "hotels",
+                        "{{created_hotel_id_2}}",
+                        "delete"
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is one of [200, 204, 404, 401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 204, 404, 401]);",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ]
+        }
+    ]
+}

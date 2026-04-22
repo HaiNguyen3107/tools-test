@@ -1,0 +1,2158 @@
+{
+  "info": {
+    "name": "Agoda – Accounts & Reviews API Tests",
+    "_postman_id": "agoda-acc-rev-2026",
+    "description": "Comprehensive API test suite for Accounts and Reviews modules.\nCovers positive, negative, boundary, GUI-proxy, DB-verification, and rollback scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "test_review_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_access",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_refresh",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 – Setup: Admin Login",
+      "item": [
+        {
+          "name": "SETUP-001 | Admin Login (get admin tokens)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Admin login succeeded', () => pm.expect(res.isSuccess).to.be.true);",
+                  "if (res.isSuccess) {",
+                  "  pm.collectionVariables.set('admin_access',  res.data.access);",
+                  "  pm.collectionVariables.set('admin_refresh', res.data.refresh);",
+                  "  pm.collectionVariables.set('access_token',  res.data.access);",
+                  "  pm.collectionVariables.set('refresh_token', res.data.refresh);",
+                  "  console.log('[SETUP] Admin tokens saved');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{admin_username}}\",\n  \"password\": \"{{admin_password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "login",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 – Accounts / Auth",
+      "item": [
+        {
+          "name": "TC-AUTH-001 | Register – Success (full valid payload)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Generate unique username to avoid collision across runs",
+                  "const ts = Date.now();",
+                  "pm.collectionVariables.set('reg_username', `testuser_${ts}`);",
+                  "pm.collectionVariables.set('reg_email',    `testuser_${ts}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ── Status & structure ──────────────────────────────────",
+                  "pm.test('TC-AUTH-001 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-001 | isSuccess = true',        () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-AUTH-001 | message = registered',    () => pm.expect(res.message).to.include('successfully'));",
+                  "pm.test('TC-AUTH-001 | data.username returned',  () => pm.expect(res.data.username).to.exist);",
+                  "pm.test('TC-AUTH-001 | data.email returned',     () => pm.expect(res.data.email).to.exist);",
+                  "pm.test('TC-AUTH-001 | password NOT in response',() => pm.expect(JSON.stringify(res.data)).to.not.include('password'));",
+                  "",
+                  "// ── DB check: verify user now appears in list ─────────",
+                  "if (res.isSuccess) {",
+                  "  pm.collectionVariables.set('rollback_reg_username', res.data.username);\n  pm.collectionVariables.set('reg_username', res.data.username);",
+                  "  pm.sendRequest({",
+                  "    url: pm.variables.get('base_url') + '/api/accounts/users/?username=' + res.data.username,",
+                  "    method: 'GET',",
+                  "    header: { 'Authorization': 'Bearer ' + pm.variables.get('admin_access') }",
+                  "  }, (err, resp) => {",
+                  "    const body = resp.json();",
+                  "    pm.test('TC-AUTH-001 | DB CHECK – user exists in DB', () => {",
+                  "      pm.expect(body.meta.totalItems).to.be.gte(1);",
+                  "    });",
+                  "    if (body.data && body.data.length > 0) {",
+                  "      pm.collectionVariables.set('test_user_id', body.data[0].id);",
+                  "    }",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\":     \"{{reg_username}}\",\n  \"email\":        \"{{reg_email}}\",\n  \"first_name\":   \"Test\",\n  \"last_name\":    \"User\",\n  \"password\":     \"SecurePass@123\",\n  \"phone_number\": \"0912345678\",\n  \"gender\":       \"male\",\n  \"role\":         \"customer\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "register",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-002 | Register – Duplicate username (error path)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-002 | Status 400', () => pm.response.to.have.status(400));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-002 | isSuccess = false',  () => pm.expect(res.isSuccess).to.be.false);",
+                  "pm.test('TC-AUTH-002 | errors field exists',() => pm.expect(res.errors).to.exist);",
+                  "pm.test('TC-AUTH-002 | username error present', () => {",
+                  "  const errStr = JSON.stringify(res.errors);",
+                  "  pm.expect(errStr).to.include('username');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\":     \"{{reg_username}}\",\n  \"email\":        \"another_{{reg_email}}\",\n  \"first_name\":   \"Test\",\n  \"last_name\":    \"User\",\n  \"password\":     \"SecurePass@123\",\n  \"phone_number\": \"0912345679\",\n  \"gender\":       \"male\",\n  \"role\":         \"customer\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "register",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-003 | Register – Missing required fields (username, email)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-003 | Status 400', () => pm.response.to.have.status(400));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-003 | isSuccess = false', () => pm.expect(res.isSuccess).to.be.false);",
+                  "pm.test('TC-AUTH-003 | errors for missing fields', () => pm.expect(res.errors).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"No\",\n  \"last_name\":  \"Fields\",\n  \"password\":   \"SecurePass@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "register",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-004 | Register – Invalid email format",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-004 | Status 400', () => pm.response.to.have.status(400));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-004 | isSuccess = false',    () => pm.expect(res.isSuccess).to.be.false);",
+                  "pm.test('TC-AUTH-004 | email error present',  () => pm.expect(JSON.stringify(res.errors)).to.include('email'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\":     \"badmail_user\",\n  \"email\":        \"not-an-email\",\n  \"first_name\":   \"Bad\",\n  \"last_name\":    \"Email\",\n  \"password\":     \"SecurePass@123\",\n  \"phone_number\": \"0912345678\",\n  \"gender\":       \"male\",\n  \"role\":         \"customer\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "register",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-005 | Register – Empty body (boundary: all blank)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-005 | Status 400', () => pm.response.to.have.status(400));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-005 | isSuccess = false', () => pm.expect(res.isSuccess).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "register",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-006 | Login – Success (saves tokens to variables)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-006 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-006 | isSuccess = true',         () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-AUTH-006 | access token returned',    () => pm.expect(res.data.access).to.be.a('string').and.have.length.above(10));",
+                  "pm.test('TC-AUTH-006 | refresh token returned',   () => pm.expect(res.data.refresh).to.be.a('string').and.have.length.above(10));",
+                  "pm.test('TC-AUTH-006 | token NOT empty',          () => pm.expect(res.data.access).to.not.equal(''));",
+                  "",
+                  "// Save for later requests",
+                  "pm.collectionVariables.set('access_token',  res.data.access);",
+                  "pm.collectionVariables.set('refresh_token', res.data.refresh);",
+                  "console.log('[AUTH] Tokens stored from registered test user');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{reg_username}}\",\n  \"password\": \"SecurePass@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "login",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-007 | Login – Wrong password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-007 | Status 200 (app-level error)', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-007 | isSuccess = false',         () => pm.expect(res.isSuccess).to.be.false);",
+                  "pm.test('TC-AUTH-007 | Invalid credentials message', () => pm.expect(res.message).to.include('Invalid'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{reg_username}}\",\n  \"password\": \"WrongPassword!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "login",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-008 | Login – Non-existent user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-008 | Status 200 (app-level error)', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-008 | isSuccess = false',  () => pm.expect(res.isSuccess).to.be.false);",
+                  "pm.test('TC-AUTH-008 | error message',      () => pm.expect(res.message).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"no_such_user_xyz_9999\",\n  \"password\": \"AnyPass@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "login",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-009 | Login – Empty credentials (boundary)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-009 | isSuccess = false', () => pm.expect(res.isSuccess).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"\",\n  \"password\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "login",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-010 | Refresh Token – Success (new tokens issued)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-010 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-010 | isSuccess = true',        () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-AUTH-010 | new access token issued', () => pm.expect(res.data.access).to.be.a('string').and.have.length.above(10));",
+                  "pm.test('TC-AUTH-010 | new refresh token issued',() => pm.expect(res.data.refresh).to.be.a('string'));",
+                  "",
+                  "// Update stored tokens",
+                  "pm.collectionVariables.set('access_token',  res.data.access);",
+                  "pm.collectionVariables.set('refresh_token', res.data.refresh);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/refresh-token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "refresh-token",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-011 | Refresh Token – Invalid / tampered token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-011 | Status 400', () => pm.response.to.have.status(400));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-011 | isSuccess = false', () => pm.expect(res.isSuccess).to.be.false);",
+                  "pm.test('TC-AUTH-011 | error message',     () => pm.expect(res.message).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"invalid.tampered.token\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/refresh-token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "refresh-token",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-012 | Refresh Token – Missing refresh field",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-012 | Status 400', () => pm.response.to.have.status(400));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-012 | isSuccess = false', () => pm.expect(res.isSuccess).to.be.false);",
+                  "pm.test('TC-AUTH-012 | required message',  () => pm.expect(res.message).to.include('required'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/refresh-token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "refresh-token",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-013 | Logout – Success (blacklists token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-013 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-013 | isSuccess = true',               () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-AUTH-013 | Logged out successfully message',() => pm.expect(res.message).to.include('successfully'));",
+                  "",
+                  "// ── DB check: verify blacklisted token is rejected ──────",
+                  "const blacklisted = pm.variables.get('refresh_token');",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.get('base_url') + '/api/accounts/refresh-token/',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ refresh: blacklisted }) }",
+                  "}, (err, resp) => {",
+                  "  pm.test('TC-AUTH-013 | DB CHECK – blacklisted token rejected', () => {",
+                  "    pm.expect(resp.json().isSuccess).to.be.false;",
+                  "  });",
+                  "});",
+                  "",
+                  "// Re-login to get fresh tokens for subsequent tests",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.get('base_url') + '/api/accounts/login/',",
+                  "  method: 'POST',",
+                  "  header: { 'Content-Type': 'application/json' },",
+                  "  body: { mode: 'raw', raw: JSON.stringify({ username: pm.variables.get('reg_username'), password: 'SecurePass@123' }) }",
+                  "}, (err, resp) => {",
+                  "  const data = resp.json().data;",
+                  "  if (data) {",
+                  "    pm.collectionVariables.set('access_token',  data.access);",
+                  "    pm.collectionVariables.set('refresh_token', data.refresh);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/logout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "logout",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-AUTH-014 | Logout – Missing refresh token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-AUTH-014 | Status 400', () => pm.response.to.have.status(400));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-AUTH-014 | isSuccess = false', () => pm.expect(res.isSuccess).to.be.false);",
+                  "pm.test('TC-AUTH-014 | required message',  () => pm.expect(res.message).to.include('required'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/logout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "logout",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 – Accounts / Profile",
+      "item": [
+        {
+          "name": "TC-PROF-001 | GET Profile – Authenticated (own user)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-PROF-001 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-PROF-001 | isSuccess = true',              () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-PROF-001 | data.username matches login',   () => pm.expect(res.data.username).to.equal(pm.variables.get('reg_username')));",
+                  "pm.test('TC-PROF-001 | password NOT exposed',          () => pm.expect(JSON.stringify(res.data)).to.not.include('password'));",
+                  "pm.test('TC-PROF-001 | required fields present',       () => {",
+                  "  pm.expect(res.data.id).to.exist;",
+                  "  pm.expect(res.data.email).to.exist;",
+                  "  pm.expect(res.data.role).to.exist;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/profile/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "profile",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-PROF-002 | GET Profile – No token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-PROF-002 | Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/profile/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "profile",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-PROF-003 | PATCH Profile – Update first_name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-PROF-003 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-PROF-003 | first_name updated', () => pm.expect(res.data ? res.data.first_name : res.first_name).to.equal('UpdatedName'));",
+                  "",
+                  "// DB check: re-fetch profile to verify persistence",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.get('base_url') + '/api/accounts/profile/',",
+                  "  method: 'GET',",
+                  "  header: { 'Authorization': 'Bearer ' + pm.variables.get('access_token') }",
+                  "}, (err, resp) => {",
+                  "  pm.test('TC-PROF-003 | DB CHECK – first_name persisted', () => {",
+                  "    pm.expect(resp.json().data.first_name).to.equal('UpdatedName');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"UpdatedName\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/profile/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "profile",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-PROF-004 | PATCH Profile – Invalid bearer token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-PROF-004 | Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid_token_xyz"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Hacker\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/profile/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "profile",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 – Accounts / User CRUD (Admin)",
+      "item": [
+        {
+          "name": "TC-USER-001 | GET Users – List paginated (admin auth)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-USER-001 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-USER-001 | isSuccess = true',        () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-USER-001 | meta.totalItems > 0',     () => pm.expect(res.meta.totalItems).to.be.gte(1));",
+                  "pm.test('TC-USER-001 | meta.currentPage = 1',    () => pm.expect(res.meta.currentPage).to.equal(1));",
+                  "pm.test('TC-USER-001 | data is array',           () => pm.expect(res.data).to.be.an('array'));",
+                  "pm.test('TC-USER-001 | meta.itemsPerPage = 10',  () => pm.expect(res.meta.itemsPerPage).to.equal(10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/users/?current=1&pageSize=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "current",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-USER-002 | GET Users – Filter by username",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-USER-002 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-USER-002 | isSuccess = true', () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-USER-002 | result matches filter', () => {",
+                  "  if (res.data.length > 0) {",
+                  "    res.data.forEach(u => pm.expect(u.username).to.equal(pm.variables.get('reg_username')));",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/users/?username={{reg_username}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "username",
+                  "value": "{{reg_username}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-USER-003 | GET Users – No auth (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-USER-003 | Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/users/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-USER-004 | GET User Detail – Valid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-USER-004 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-USER-004 | isSuccess = true',           () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-USER-004 | data.id matches requested',  () => pm.expect(String(res.data.id)).to.equal(pm.variables.get('test_user_id')));",
+                  "pm.test('TC-USER-004 | data.username present',      () => pm.expect(res.data.username).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/users/{{test_user_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                "{{test_user_id}}",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-USER-005 | GET User Detail – Non-existent ID (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-USER-005 | Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/users/999999999/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                "999999999",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-USER-006 | POST Create User – Admin creates staff",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const ts = Date.now();",
+                  "pm.collectionVariables.set('created_staff_username', `staff_${ts}`);",
+                  "pm.collectionVariables.set('created_staff_email',    `staff_${ts}@example.com`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-USER-006 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-USER-006 | isSuccess = true',         () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-USER-006 | data.username returned',   () => pm.expect(res.data.username).to.exist);",
+                  "pm.test('TC-USER-006 | role = hotel_staff',       () => pm.expect(res.data.role).to.equal('hotel_staff'));",
+                  "",
+                  "// DB check: find user by username to also get their ID",
+                  "const createdUsername = res.data.username;",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.get('base_url') + '/api/accounts/users/?username=' + createdUsername,",
+                  "  method: 'GET',",
+                  "  header: { 'Authorization': 'Bearer ' + pm.variables.get('admin_access') }",
+                  "}, (err, resp) => {",
+                  "  const body = resp.json();",
+                  "  pm.test('TC-USER-006 | DB CHECK – user persisted', () => {",
+                  "    pm.expect(body.isSuccess).to.be.true;",
+                  "    pm.expect(body.data).to.be.an('array').with.length.greaterThan(0);",
+                  "  });",
+                  "  // Save the created user's ID for TC-USER-007, TC-USER-008, and rollback",
+                  "  if (body.data && body.data.length > 0) {",
+                  "    pm.collectionVariables.set('created_staff_id', body.data[0].id);",
+                  "    pm.collectionVariables.set('created_staff_username', body.data[0].username);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\":     \"{{created_staff_username}}\",\n  \"email\":        \"{{created_staff_email}}\",\n  \"first_name\":   \"Hotel\",\n  \"last_name\":    \"Staff\",\n  \"password\":     \"Staff@Pass123\",\n  \"phone_number\": \"0987654321\",\n  \"gender\":       \"female\",\n  \"role\":         \"hotel_staff\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/users/create/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                "create",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-USER-007 | PATCH Update User – Change phone_number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-USER-007 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-USER-007 | isSuccess = true',           () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-USER-007 | phone_number updated',       () => pm.expect(res.data.phone_number).to.equal('0911222333'));",
+                  "",
+                  "// DB check: re-fetch to confirm persistence",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.get('base_url') + '/api/accounts/users/' + pm.variables.get('created_staff_id') + '/',",
+                  "  method: 'GET',",
+                  "  header: { 'Authorization': 'Bearer ' + pm.variables.get('admin_access') }",
+                  "}, (err, resp) => {",
+                  "  pm.test('TC-USER-007 | DB CHECK – phone_number persisted', () => {",
+                  "    pm.expect(resp.json().data.phone_number).to.equal('0911222333');",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone_number\": \"0911222333\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/accounts/users/{{created_staff_id}}/update/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                "{{created_staff_id}}",
+                "update",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-USER-008 | DELETE User – Success (with rollback guard)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-USER-008 | Status 204 or 200', () => {",
+                  "  pm.expect([200, 204]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "// DB check: soft-delete – user still exists but is_active=false",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.get('base_url') + '/api/accounts/users/' + pm.variables.get('created_staff_id') + '/',",
+                  "  method: 'GET',",
+                  "  header: { 'Authorization': 'Bearer ' + pm.variables.get('admin_access') }",
+                  "}, (err, resp) => {",
+                  "  const body = resp.json();",
+                  "  pm.test('TC-USER-008 | DB CHECK – user soft-deleted (is_active=false)', () => {",
+                  "    // Soft delete: record stays in DB with is_active=false",
+                  "    pm.expect(resp.code).to.equal(200);",
+                  "    pm.expect(body.data.is_active).to.be.false;",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/users/{{created_staff_id}}/delete/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                "{{created_staff_id}}",
+                "delete",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-USER-009 | DELETE User – No auth (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-USER-009 | Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/users/{{test_user_id}}/delete/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                "{{test_user_id}}",
+                "delete",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 – Reviews",
+      "item": [
+        {
+          "name": "TC-REV-001 | GET Reviews – Public list (no auth required)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-001 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-REV-001 | isSuccess = true',        () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-REV-001 | meta exists',             () => pm.expect(res.meta).to.exist);",
+                  "pm.test('TC-REV-001 | meta.totalItems >= 0',    () => pm.expect(res.meta.totalItems).to.be.gte(0));",
+                  "pm.test('TC-REV-001 | data is array',           () => pm.expect(res.data).to.be.an('array'));",
+                  "",
+                  "// Save first review ID for detail tests",
+                  "if (res.data.length > 0) {",
+                  "  pm.collectionVariables.set('existing_review_id', res.data[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-002 | GET Reviews – Filter by service_type=1 (Hotel)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-002 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-REV-002 | isSuccess = true', () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-REV-002 | all results are service_type=1', () => {",
+                  "  res.data.forEach(r => pm.expect(r.service_type).to.equal(1));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/?service_type=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "service_type",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-003 | GET Reviews – Pagination (pageSize=5, current=1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-003 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-REV-003 | itemsPerPage = 5',     () => pm.expect(res.meta.itemsPerPage).to.equal(5));",
+                  "pm.test('TC-REV-003 | currentPage = 1',      () => pm.expect(res.meta.currentPage).to.equal(1));",
+                  "pm.test('TC-REV-003 | data.length <= 5',     () => pm.expect(res.data.length).to.be.lte(5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/?pageSize=5&current=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                },
+                {
+                  "key": "current",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-004 | GET Review Detail – Valid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-004 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-REV-004 | isSuccess = true',           () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-REV-004 | data.id matches',            () => pm.expect(String(res.data.id)).to.equal(String(pm.variables.get('existing_review_id'))));",
+                  "pm.test('TC-REV-004 | data.service_type present',  () => pm.expect(res.data.service_type).to.exist);",
+                  "pm.test('TC-REV-004 | data.rating present',        () => pm.expect(res.data.rating).to.exist);",
+                  "pm.test('TC-REV-004 | data.created_at present',    () => pm.expect(res.data.created_at).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/{{existing_review_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "{{existing_review_id}}",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-005 | GET Review Detail – Non-existent ID (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-005 | Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/999999999/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "999999999",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-006 | POST Create Review – Hotel type, authenticated",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-006 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-REV-006 | isSuccess = true',                () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-REV-006 | data.id created',                 () => pm.expect(res.data.id).to.exist);",
+                  "pm.test('TC-REV-006 | data.service_type = 1',           () => pm.expect(res.data.service_type).to.equal(1));",
+                  "pm.test('TC-REV-006 | data.rating in 1-5',              () => pm.expect(res.data.rating).to.be.within(1, 5));",
+                  "pm.test('TC-REV-006 | sentiment auto-analyzed',         () => pm.expect(res.data.sentiment).to.be.oneOf(['positive','negative','neutral']));",
+                  "pm.test('TC-REV-006 | confidence is float 0-1',         () => pm.expect(res.data.confidence).to.be.within(0, 1));",
+                  "pm.test('TC-REV-006 | user.username matches requester',  () => pm.expect(res.data.user.username).to.equal(pm.variables.get('reg_username')));",
+                  "",
+                  "// Save for subsequent update/delete tests",
+                  "pm.collectionVariables.set('test_review_id', res.data.id);",
+                  "",
+                  "// DB check: verify review exists",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.get('base_url') + '/api/reviews/reviews/' + res.data.id + '/',",
+                  "  method: 'GET'",
+                  "}, (err, resp) => {",
+                  "  pm.test('TC-REV-006 | DB CHECK – review persisted', () => {",
+                  "    pm.expect(resp.json().isSuccess).to.be.true;",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_type\":   1,\n  \"service_ref_id\": 1,\n  \"rating\":         5,\n  \"comment\":        \"Khách sạn tuyệt vời, sạch sẽ và nhân viên thân thiện!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/create/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "create",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-007 | POST Create Review – Activity type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-007 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-REV-007 | service_type = 4 (Activity)', () => pm.expect(res.data.service_type).to.equal(4));",
+                  "pm.test('TC-REV-007 | sentiment computed',          () => pm.expect(res.data.sentiment).to.exist);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_type\":   4,\n  \"service_ref_id\": 1,\n  \"rating\":         3,\n  \"comment\":        \"Hoạt động bình thường, không có gì đặc biệt.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/create/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "create",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-008 | POST Create Review – No auth (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-008 | Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_type\":   1,\n  \"service_ref_id\": 1,\n  \"rating\":         4,\n  \"comment\":        \"Unauthenticated review\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/create/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "create",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-009 | POST Create Review – Missing service_ref_id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-009 | Status 400 or 400', () => {",
+                  "  // API returns 400 for validation OR its custom check returns 400",
+                  "  pm.expect([400]).to.include(pm.response.code);",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-REV-009 | isSuccess = false', () => pm.expect(res.isSuccess).to.be.false);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_type\": 1,\n  \"rating\":       4,\n  \"comment\":      \"Missing service_ref_id\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/create/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "create",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-010 | POST Create Review – Rating out of bounds (boundary: 6)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Rating > 5 should fail with 400",
+                  "pm.test('TC-REV-010 | Status 400 for invalid rating', () => {",
+                  "  pm.expect([400]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_type\":   1,\n  \"service_ref_id\": 1,\n  \"rating\":         6,\n  \"comment\":        \"Over-limit rating\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/create/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "create",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-011 | POST Create Review – Rating boundary: 1 (min valid)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-011 | Status 200 for rating=1', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-REV-011 | isSuccess = true',          () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-REV-011 | rating = 1 persisted',      () => pm.expect(res.data.rating).to.equal(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_type\":   1,\n  \"service_ref_id\": 1,\n  \"rating\":         1,\n  \"comment\":        \"Rất tệ, không bao giờ quay lại!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/create/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "create",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-012 | POST Create Review – Empty comment (nullable)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-012 | Status 200 with empty comment', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-REV-012 | isSuccess = true',              () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-REV-012 | comment is null or empty',       () => {",
+                  "  pm.expect([null, '', undefined]).to.include(res.data.comment);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_type\":   1,\n  \"service_ref_id\": 1,\n  \"rating\":         3\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/create/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "create",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-013 | PATCH Update Review – Change rating & comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-013 | Status 200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('TC-REV-013 | isSuccess = true',    () => pm.expect(res.isSuccess).to.be.true);",
+                  "pm.test('TC-REV-013 | rating updated to 4', () => pm.expect(res.data.rating).to.equal(4));",
+                  "",
+                  "// DB check: re-fetch review to verify update",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.get('base_url') + '/api/reviews/reviews/' + pm.variables.get('test_review_id') + '/',",
+                  "  method: 'GET'",
+                  "}, (err, resp) => {",
+                  "  pm.test('TC-REV-013 | DB CHECK – rating=4 persisted', () => {",
+                  "    pm.expect(resp.json().data.rating).to.equal(4);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\":  4,\n  \"comment\": \"Đã xem xét lại: khá tốt, nhưng còn chỗ cải thiện.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/{{test_review_id}}/update/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "{{test_review_id}}",
+                "update",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-014 | PATCH Update Review – No auth (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-014 | Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/{{test_review_id}}/update/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "{{test_review_id}}",
+                "update",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-015 | DELETE Review – Success (rollback verified)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-015 | Status 200 or 204', () => {",
+                  "  pm.expect([200, 204]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "// DB check: verify review no longer exists",
+                  "pm.sendRequest({",
+                  "  url: pm.variables.get('base_url') + '/api/reviews/reviews/' + pm.variables.get('test_review_id') + '/',",
+                  "  method: 'GET'",
+                  "}, (err, resp) => {",
+                  "  pm.test('TC-REV-015 | DB CHECK – review deleted (404)', () => {",
+                  "    pm.expect(resp.code).to.equal(404);",
+                  "  });",
+                  "});",
+                  "",
+                  "// Mark as cleaned up",
+                  "pm.collectionVariables.set('test_review_id', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/{{test_review_id}}/delete/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "{{test_review_id}}",
+                "delete",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "TC-REV-016 | DELETE Review – No auth (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-REV-016 | Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/{{existing_review_id}}/delete/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "{{existing_review_id}}",
+                "delete",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 – Teardown / Rollback",
+      "item": [
+        {
+          "name": "ROLLBACK-001 | Delete test registered user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Only runs if test_user_id was captured",
+                  "const uid = pm.variables.get('test_user_id');",
+                  "if (!uid) { console.log('[ROLLBACK] No test_user_id to clean up'); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const uid = pm.variables.get('test_user_id');",
+                  "if (!uid) {",
+                  "  pm.test('ROLLBACK-001 | Skipped (no test user ID)', () => pm.expect(true).to.be.true);",
+                  "  return;",
+                  "}",
+                  "pm.test('ROLLBACK-001 | Delete status 204 or 200', () => {",
+                  "  pm.expect([200, 204, 404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.collectionVariables.set('test_user_id', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/accounts/users/{{test_user_id}}/delete/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "accounts",
+                "users",
+                "{{test_user_id}}",
+                "delete",
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "ROLLBACK-002 | Delete any leftover test review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const rid = pm.variables.get('test_review_id');",
+                  "if (!rid) {",
+                  "  pm.test('ROLLBACK-002 | Skipped (no review to clean)', () => pm.expect(true).to.be.true);",
+                  "  return;",
+                  "}",
+                  "pm.test('ROLLBACK-002 | Review cleanup accepted', () => {",
+                  "  pm.expect([200, 204, 404]).to.include(pm.response.code);",
+                  "});",
+                  "pm.collectionVariables.set('test_review_id', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/reviews/reviews/{{test_review_id}}/delete/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "reviews",
+                "reviews",
+                "{{test_review_id}}",
+                "delete",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

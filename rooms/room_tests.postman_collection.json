@@ -1,0 +1,1717 @@
+{
+    "info": {
+        "name": "Rooms Module Tests",
+        "description": "Auto-generated Postman Collection for Rooms module test cases.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "TC_RM_LOGIN",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/accounts/login/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "accounts",
+                        "login",
+                        ""
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"username\": \"{{test_username}}\",\n    \"password\": \"{{test_password}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});",
+                            "var jsonData = {};",
+                            "try { jsonData = pm.response.json(); } catch (e) { jsonData = {}; }",
+                            "if (jsonData && jsonData.data && jsonData.data.access) {",
+                            "    pm.environment.set('access_token', jsonData.data.access);",
+                            "}"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_001 Get room list default",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        ""
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});",
+                            "var j={}; try{j=pm.response.json();}catch(e){j={};}",
+                            "var data=(j&&j.data&&Array.isArray(j.data))?j.data:[];",
+                            "if(data.length>0&&data[0].id){pm.environment.set('existing_room_id',data[0].id);}"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_002 Get room list current=1 pageSize=5",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/?current=1&pageSize=5",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "current",
+                            "value": "1"
+                        },
+                        {
+                            "key": "pageSize",
+                            "value": "5"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_003 Filter room list by hotel_id",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/?hotel_id={{hotel_id}}",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "hotel_id",
+                            "value": "{{hotel_id}}"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_004 Handle invalid hotel_id type",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/?hotel_id=abc",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "hotel_id",
+                            "value": "abc"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_005 Filter by stay_type",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/?stay_type=overnight",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "stay_type",
+                            "value": "overnight"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_006 Filter by adults and children",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/?adults=2&children=1",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "adults",
+                            "value": "2"
+                        },
+                        {
+                            "key": "children",
+                            "value": "1"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_007 Filter by date range",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/?start_date=2026-05-01&end_date=2026-05-03",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "start_date",
+                            "value": "2026-05-01"
+                        },
+                        {
+                            "key": "end_date",
+                            "value": "2026-05-03"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_008 Sort room list by id desc",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/?sort=id-desc",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "sort",
+                            "value": "id-desc"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_009 Get rooms-admin list",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms-admin/?current=1&pageSize=10",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms-admin",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "current",
+                            "value": "1"
+                        },
+                        {
+                            "key": "pageSize",
+                            "value": "10"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_010 Rooms-admin filter by room_type",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms-admin/?room_type=Deluxe",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms-admin",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "room_type",
+                            "value": "Deluxe"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_011 Get room detail by valid ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/{{existing_room_id}}/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "{{existing_room_id}}",
+                        ""
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_012 Get room detail by non-existing ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/999999/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "999999",
+                        ""
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [400, 404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_013 Search rooms missing hotel_name",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/search/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "search",
+                        ""
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [400]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([400]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_014 Search rooms by hotel_name",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/search/?hotel_name=grand",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "search",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "hotel_name",
+                            "value": "grand"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200, 404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_015 Create room valid payload",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "create",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"hotel\": \"{{hotel_id}}\",\n    \"room_type\": \"TC_RM_015 Room\",\n    \"price_per_night\": 500000,\n    \"stay_type\": \"overnight\",\n    \"adults_capacity\": 2,\n    \"children_capacity\": 1,\n    \"total_rooms\": 3,\n    \"available_rooms\": 3,\n    \"beds\": 1\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});",
+                            "var j={}; try{j=pm.response.json();}catch(e){j={};}",
+                            "var data=(j&&j.data)?j.data:{};",
+                            "if(data.id){pm.environment.set('created_room_id',data.id);}"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_016 Reject create room without token",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "create",
+                        ""
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"hotel\": \"{{hotel_id}}\",\n    \"room_type\": \"TC_RM_016 Room\",\n    \"price_per_night\": 500000,\n    \"stay_type\": \"overnight\",\n    \"adults_capacity\": 2,\n    \"children_capacity\": 1,\n    \"total_rooms\": 3,\n    \"available_rooms\": 3,\n    \"beds\": 1\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_017 Reject create room missing required field",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "create",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"hotel\": \"{{hotel_id}}\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [400]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([400]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_018 Reject create room with non-existing hotel",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "create",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"hotel\": 999999,\n    \"room_type\": \"TC_RM_018 Room\",\n    \"price_per_night\": 500000,\n    \"stay_type\": \"overnight\",\n    \"adults_capacity\": 2,\n    \"children_capacity\": 1,\n    \"total_rooms\": 3,\n    \"available_rooms\": 3,\n    \"beds\": 1\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [400]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([400]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_019 Update room by valid ID",
+            "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/{{created_room_id}}/update/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "{{created_room_id}}",
+                        "update",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"room_type\": \"TC_RM_019 Updated\",\n    \"price_per_night\": 450000\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_020 Reject update room without token",
+            "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/{{existing_room_id}}/update/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "{{existing_room_id}}",
+                        "update",
+                        ""
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"room_type\": \"TC_RM_020 Updated\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_021 Update room by non-existing ID",
+            "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/999999/update/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "999999",
+                        "update",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"room_type\": \"TC_RM_021 Updated\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([404]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_022 Delete room by valid ID",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/{{created_room_id}}/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "{{created_room_id}}",
+                        "delete",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200, 204]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_023 Reject delete room without token",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/{{existing_room_id}}/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "{{existing_room_id}}",
+                        "delete",
+                        ""
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_024 Delete room by non-existing ID",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/999999/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "999999",
+                        "delete",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([404]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_025 Delete room image by non-existing image ID",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/room-images/999999/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "room-images",
+                        "999999",
+                        "delete",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([404]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_026 Get amenities list",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/amenities/?current=1&pageSize=10",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "amenities",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "current",
+                            "value": "1"
+                        },
+                        {
+                            "key": "pageSize",
+                            "value": "10"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_027 Create amenity valid payload",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/amenities/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "amenities",
+                        "create",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"room\": \"{{existing_room_id}}\",\n    \"name\": \"TC_RM_027 Amenity\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});",
+                            "var j={}; try{j=pm.response.json();}catch(e){j={};}",
+                            "var data=(j&&j.data)?j.data:{};",
+                            "if(data.id){pm.environment.set('created_amenity_id',data.id);}"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_028 Get amenity detail by valid ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/amenities/{{created_amenity_id}}/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "amenities",
+                        "{{created_amenity_id}}",
+                        ""
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_029 Update amenity by valid ID",
+            "request": {
+                "method": "PATCH",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/amenities/{{created_amenity_id}}/update/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "amenities",
+                        "{{created_amenity_id}}",
+                        "update",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"name\": \"TC_RM_029 Amenity Updated\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_030 Delete amenity by valid ID",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/amenities/{{created_amenity_id}}/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "amenities",
+                        "{{created_amenity_id}}",
+                        "delete",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_031 Reject create amenity without token",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/amenities/create/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "amenities",
+                        "create",
+                        ""
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"room\": \"{{existing_room_id}}\",\n    \"name\": \"TC_RM_031 Amenity\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([401]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_032 Get amenity detail by non-existing ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/amenities/999999/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "amenities",
+                        "999999",
+                        ""
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([404]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_033 Get room booking detail by non-existing ID",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms-booking/999999/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms-booking",
+                        "999999",
+                        ""
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [400, 404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_034 Rooms-admin sort id desc",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms-admin/?sort=id-desc",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms-admin",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "sort",
+                            "value": "id-desc"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_035 Rooms-admin filter by owner_id",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms-admin/?owner_id=1",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms-admin",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "owner_id",
+                            "value": "1"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_036 Rooms-admin filter by hotel_name",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms-admin/?hotel_name=grand",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms-admin",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "hotel_name",
+                            "value": "grand"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_037 Rooms-admin filter by overnight price range",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms-admin/?min_price_per_night=100&max_price_per_night=10000000",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms-admin",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "min_price_per_night",
+                            "value": "100"
+                        },
+                        {
+                            "key": "max_price_per_night",
+                            "value": "10000000"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_038 Rooms-admin filter by available",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms-admin/?available=true",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms-admin",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "available",
+                            "value": "true"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_RM_039 Handle invalid current page type",
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/?current=abc&pageSize=5",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        ""
+                    ],
+                    "query": [
+                        {
+                            "key": "current",
+                            "value": "abc"
+                        },
+                        {
+                            "key": "pageSize",
+                            "value": "5"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200, 404]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "TC_CLEANUP Rollback created room",
+            "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/rooms/rooms/{{created_room_id}}/delete/",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "rooms",
+                        "rooms",
+                        "{{created_room_id}}",
+                        "delete",
+                        ""
+                    ]
+                },
+                "auth": {
+                    "type": "bearer",
+                    "bearer": [
+                        {
+                            "key": "token",
+                            "value": "{{access_token}}",
+                            "type": "string"
+                        }
+                    ]
+                }
+            },
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                            "pm.test(\"Status code is one of [200, 204, 404, 401]\", function () {",
+                            "    pm.expect(pm.response.code).to.be.oneOf([200, 204, 404, 401]);",
+                            "});"
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}
